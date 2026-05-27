@@ -26,7 +26,7 @@ fun ConnectionStatusBar(
             modifier = Modifier.padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Platform.values().forEach { platform ->
+            Platform.entries.forEach { platform ->
                 val isConnected = platformStatuses[platform] ?: false
                 StatusDot(platform.name.take(1), isConnected)
             }

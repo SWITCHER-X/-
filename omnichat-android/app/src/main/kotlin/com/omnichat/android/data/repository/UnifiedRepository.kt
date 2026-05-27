@@ -4,29 +4,34 @@ import com.omnichat.android.data.ChatProvider
 import com.omnichat.android.domain.model.ChatItem
 import com.omnichat.android.domain.model.Platform
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
 
 class UnifiedRepository(private val providers: List<ChatProvider>) {
 
     private val _filter = MutableStateFlow<Platform?>(null)
-    private val _refreshTrigger = MutableStateFlow(Unit)
+    private val _refreshTrigger = MutableStateFlow(0) // Use counter to ensure emissions
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val allChats: Flow<List<ChatItem>> = _refreshTrigger.flatMapLatest {
         combine(
             providers.map { provider ->
                 flow {
-                    emit(provider.getAllChats())
+                    while(true) {
+                        emit(provider.getAllChats())
+                        delay(10000)
+                    }
                 }
             }
         ) { providerLists ->
             providerLists.flatten()
                 .sortedByDescending { it.timestamp }
-                .distinctBy { it.id } // User specifically said "deduplicating by chat ID"
+                .distinctBy { "${it.platform}_${it.id}" }
         }
     }
 
@@ -39,6 +44,6 @@ class UnifiedRepository(private val providers: List<ChatProvider>) {
     }
 
     fun refreshAll() {
-        _refreshTrigger.value = Unit
+        _refreshTrigger.update { it + 1 }
     }
 }

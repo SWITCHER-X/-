@@ -20,7 +20,7 @@ fun PlatformTabs(
             label = { Text("All") },
             icon = { /* Icon */ }
         )
-        Platform.values().forEach { platform ->
+        Platform.entries.forEach { platform ->
             NavigationBarItem(
                 selected = selectedPlatform == platform,
                 onClick = { onPlatformSelected(platform) },
